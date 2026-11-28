@@ -3,7 +3,6 @@ package file
 import (
 	"crypto/sha512"
 	"encoding/hex"
-	"fmt"
 	"hash"
 	"io"
 	"os"
@@ -11,7 +10,7 @@ import (
 
 // GetInfoSha512 Считывание информации о файле с контрольной суммой.
 func (fl *impl) GetInfoSha512(filename string) (inf *InfoSha512, err error) {
-	const defaultFileMode = 0755
+	const defaultFileMode = os.FileMode(0755)
 	var (
 		fh   *os.File
 		s512 hash.Hash
@@ -19,22 +18,24 @@ func (fl *impl) GetInfoSha512(filename string) (inf *InfoSha512, err error) {
 	)
 
 	inf = new(InfoSha512)
-	if fh, err = os.OpenFile(filename, os.O_RDONLY, os.FileMode(defaultFileMode)); err != nil {
-		err = fmt.Errorf("open file %q, error: %s", filename, err)
+	if fh, err = os.OpenFile(filename, os.O_RDONLY, defaultFileMode); err != nil {
+		err = Errors().OpenFile.Bind(filename, err)
 		return
 	}
 	defer func() { _ = fh.Close() }()
+	// Чтение файла с параллельным вычислением контрольной суммы.
 	s512 = sha512.New()
 	if inf.Size, err = io.Copy(s512, fh); err != nil {
-		err = fmt.Errorf("чтение файла %q прервано ошибкой: %s", filename, err)
+		err = Errors().ReadFile.Bind(filename, err)
 		return
 	}
+	// Сверка объёма прочитанных данных с размером файла из его атрибутов.
 	if fi, err = fh.Stat(); err != nil {
-		err = fmt.Errorf("получение атрибутов файла %q прервано ошибкой: %s", filename, err)
+		err = Errors().FileStat.Bind(filename, err)
 		return
 	}
 	if inf.Size != fi.Size() {
-		err = fmt.Errorf("считан файл размером %d байт, ожидался размер %d байт", fi.Size(), inf.Size)
+		err = Errors().SizeMismatch.Bind(inf.Size, fi.Size())
 		return
 	}
 	inf.Sha512, inf.Name = hex.EncodeToString(s512.Sum(nil)[:]), fl.GetFilename(filename)

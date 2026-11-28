@@ -12,19 +12,19 @@ import (
 	"testing"
 )
 
-// failingWriter Объект io.Writer всегда возвращающий ошибку.
+// Объект io.Writer, всегда возвращающий ошибку.
 type failingWriter struct{ err error }
 
 // Write Реализация интерфейса io.Writer.
 func (fw *failingWriter) Write([]byte) (int, error) { return 0, fw.err }
 
-// shortWriter Объект io.Writer возвращающий короткую запись без ошибки.
+// Объект io.Writer, возвращающий короткую запись без ошибки.
 type shortWriter struct{}
 
 // Write Реализация интерфейса io.Writer.
 func (sw *shortWriter) Write(p []byte) (int, error) { return len(p) - 1, nil }
 
-// failingReader Объект io.Reader возвращающий ошибку.
+// Объект io.Reader, возвращающий ошибку.
 type failingReader struct{ err error }
 
 // Read Реализация интерфейса io.Reader.
@@ -68,16 +68,23 @@ func TestCopy(t *testing.T) {
 	if !bytes.Equal(data, testContent) {
 		t.Error(errContentMismatch)
 	}
-	// Ошибки копирования.
+	// Ошибка создания файла в несуществующей директории.
 	if _, err = New().Copy(filepath.Join(dir, "absent", "dst.txt"), src); err == nil {
 		t.Error(errDstDirNoError)
+	} else if !Errors().CreateFile.Is(err) {
+		t.Errorf(tplFatalCopy, err)
 	}
+	// Ошибка открытия несуществующего источника.
 	if _, err = New().Copy(dst, filepath.Join(dir, "absent.txt")); err == nil {
 		t.Error(errSrcNoError)
+	} else if !Errors().OpenFile.Is(err) {
+		t.Errorf(tplFatalCopy, err)
 	}
 	// Копирование файла в самого себя.
 	if _, err = New().Copy(src, src); err == nil {
 		t.Error(errSelfNoError)
+	} else if !Errors().CopySelf.Is(err) {
+		t.Errorf(tplFatalCopy, err)
 	}
 	// После неудачной попытки исходный файл не изменён.
 	if data, err = os.ReadFile(src); err != nil {
@@ -91,6 +98,8 @@ func TestCopy(t *testing.T) {
 		srcDir = t.TempDir()
 		if _, err = New().Copy(filepath.Join(dir, "fromdir.txt"), srcDir); err == nil {
 			t.Error(errReadDirNoError)
+		} else if !Errors().CopyData.Is(err) {
+			t.Errorf(tplFatalCopy, err)
 		}
 	}
 }
@@ -157,7 +166,7 @@ func TestCopyWithSha512Sum(t *testing.T) {
 	if written != 0 || len(sha512sum) == 0 {
 		t.Errorf(tplUnexpectedResult, written, sha512sum)
 	}
-	// Ошибка записи.
+	// Ошибка записи возвращается без обёртки.
 	testErr = errors.New(errTextWriteError)
 	if _, _, err = New().CopyWithSha512Sum(&failingWriter{err: testErr}, bytes.NewReader(testContent)); err != testErr {
 		t.Errorf(tplWriteErrorMismatch, testErr, err)
@@ -169,5 +178,7 @@ func TestCopyWithSha512Sum(t *testing.T) {
 	// Ошибка чтения.
 	if _, _, err = New().CopyWithSha512Sum(new(bytes.Buffer), &failingReader{err: testErr}); err == nil {
 		t.Error(errReadNoError)
+	} else if !Errors().ReadData.Is(err) {
+		t.Errorf(tplFatalUnexpected, err)
 	}
 }

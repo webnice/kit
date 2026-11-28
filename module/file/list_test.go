@@ -38,7 +38,7 @@ func TestRecursiveFileList(t *testing.T) {
 	}
 	sort.Strings(ret)
 	want = []string{
-		filepath.Join("c.txt"),
+		"c.txt",
 		filepath.Join("sub1", "b.txt"),
 		filepath.Join("sub1", "sub2", "a.txt"),
 	}
@@ -50,7 +50,7 @@ func TestRecursiveFileList(t *testing.T) {
 			t.Errorf(tplItemMismatch, want[n], ret[n])
 		}
 	}
-	// Пустая директория.
+	// Директория с одним файлом.
 	if ret, err = New().RecursiveFileList(filepath.Join(dir, "sub1", "sub2")); err != nil {
 		t.Fatalf(tplFatalUnexpected, err)
 	}
@@ -60,6 +60,8 @@ func TestRecursiveFileList(t *testing.T) {
 	// Несуществующая директория.
 	if _, err = New().RecursiveFileList(filepath.Join(dir, "absent")); err == nil {
 		t.Error(errAbsentNoError)
+	} else if !Errors().ReadDir.Is(err) {
+		t.Errorf(tplFatalUnexpected, err)
 	}
 	// Недоступная поддиректория, ошибка чтения внутри рекурсии.
 	if runtime.GOOS != "windows" && os.Geteuid() != 0 {
@@ -73,6 +75,8 @@ func TestRecursiveFileList(t *testing.T) {
 		defer func() { _ = os.Chmod(locked, 0755) }()
 		if _, err = New().RecursiveFileList(dir); err == nil {
 			t.Error(errLockedNoError)
+		} else if !Errors().ReadDir.Is(err) {
+			t.Errorf(tplFatalUnexpected, err)
 		}
 	}
 }

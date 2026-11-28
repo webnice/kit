@@ -47,6 +47,8 @@ func TestGetInfoSha512(t *testing.T) {
 	// Несуществующий файл.
 	if _, err = New().GetInfoSha512(filepath.Join(dir, "absent.txt")); err == nil {
 		t.Error(errAbsentNoError)
+	} else if !Errors().OpenFile.Is(err) {
+		t.Errorf(tplFatalUnexpected, err)
 	}
 	// Каталог: чтение невозможно.
 	if _, err = New().GetInfoSha512(dir); err == nil {
@@ -56,6 +58,8 @@ func TestGetInfoSha512(t *testing.T) {
 	if _, err = os.Stat("/proc/self/cmdline"); err == nil {
 		if _, err = New().GetInfoSha512("/proc/self/cmdline"); err == nil {
 			t.Error(errSizeMismatchNoErr)
+		} else if !Errors().SizeMismatch.Is(err) {
+			t.Errorf(tplFatalUnexpected, err)
 		}
 	}
 }

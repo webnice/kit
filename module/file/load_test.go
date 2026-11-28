@@ -39,11 +39,15 @@ func TestLoadFile(t *testing.T) {
 	// Несуществующий файл.
 	if _, _, err = New().LoadFile(filepath.Join(dir, "absent.txt")); err == nil {
 		t.Error(errAbsentNoError)
+	} else if !Errors().OpenFile.Is(err) {
+		t.Errorf(tplFatalUnexpected, err)
 	}
 	// Каталог: чтение данных невозможно.
 	if runtime.GOOS != "windows" {
 		if _, _, err = New().LoadFile(dir); err == nil {
 			t.Error(errDirNoError)
+		} else if !Errors().ReadFile.Is(err) {
+			t.Errorf(tplFatalUnexpected, err)
 		}
 	}
 }

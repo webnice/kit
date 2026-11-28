@@ -2,7 +2,7 @@ package file
 
 import (
 	"os"
-	"path"
+	"path/filepath"
 )
 
 // RecursiveFileList Поиск всех файлов начиная от folderPath рекурсивно.
@@ -13,7 +13,7 @@ func (fl *impl) RecursiveFileList(folderPath string) (ret []string, err error) {
 	return
 }
 
-// Удобная для рекурсии функция
+// Вариант функции поиска файлов, удобный для рекурсии.
 func (fl *impl) recursiveFileListLoop(baseFolderPath, currentFolderPath string) (ret []string, err error) {
 	var (
 		pf  string
@@ -22,20 +22,22 @@ func (fl *impl) recursiveFileListLoop(baseFolderPath, currentFolderPath string) 
 		tmp []string
 	)
 
-	pf = path.Join(baseFolderPath, currentFolderPath)
+	// Чтение содержимого текущей директории.
+	pf = filepath.Join(baseFolderPath, currentFolderPath)
 	if deo, err = os.ReadDir(pf); err != nil {
+		err = Errors().ReadDir.Bind(pf, err)
 		return
 	}
+	// Обход элементов директории, вложенные директории обрабатываются рекурсией.
 	for n = range deo {
-		switch {
-		case deo[n].IsDir():
-			tmp, err = fl.recursiveFileListLoop(baseFolderPath, path.Join(currentFolderPath, deo[n].Name()))
+		if deo[n].IsDir() {
+			tmp, err = fl.recursiveFileListLoop(baseFolderPath, filepath.Join(currentFolderPath, deo[n].Name()))
 			if err != nil {
 				return
 			}
 			ret = append(ret, tmp...)
-		case !deo[n].IsDir():
-			ret = append(ret, path.Join(currentFolderPath, deo[n].Name()))
+		} else {
+			ret = append(ret, filepath.Join(currentFolderPath, deo[n].Name()))
 		}
 	}
 

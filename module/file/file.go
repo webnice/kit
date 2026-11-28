@@ -3,17 +3,15 @@ package file
 import (
 	"os"
 	"strings"
-
-	// Регистрация расширенных типов MIME для файлов.
-	_ "github.com/webnice/dic"
 )
 
 // New Конструктор объекта сущности пакета, возвращается интерфейс пакета.
 //
 //goland:noinspection GoUnusedExportedFunction
-func New() Interface {
-	var obj = new(impl)
-	return obj
+func New() (ret Interface) {
+	ret = new(impl)
+
+	return
 }
 
 // GetFilename Выделение из полного пути к файлу, имени файла.

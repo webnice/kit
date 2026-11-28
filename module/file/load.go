@@ -2,7 +2,6 @@ package file
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"os"
 )
@@ -13,17 +12,18 @@ func (fl *impl) LoadFile(filename string) (data *bytes.Buffer, info os.FileInfo,
 	var fh *os.File
 
 	if fh, err = os.OpenFile(filename, os.O_RDONLY, defaultFileMode); err != nil {
-		err = fmt.Errorf("открытие файла %q прервано ошибкой: %s", filename, err)
+		err = Errors().OpenFile.Bind(filename, err)
 		return
 	}
 	defer func() { _ = fh.Close() }()
 	if info, err = fh.Stat(); err != nil {
-		err = fmt.Errorf("получение атрибутов файла %q прервано ошибкой: %s", filename, err)
+		err = Errors().FileStat.Bind(filename, err)
 		return
 	}
+	// Загрузка содержимого файла в буфер.
 	data = new(bytes.Buffer)
 	if _, err = io.Copy(data, fh); err != nil {
-		err = fmt.Errorf("чтение данных из файла %q прервано ошибкой: %s", filename, err)
+		err = Errors().ReadFile.Bind(filename, err)
 		return
 	}
 

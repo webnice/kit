@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// testContent Тестовое содержимое файла.
+// Тестовое содержимое файла.
 var testContent = []byte("содержимое тестового файла пакета file")
 
 // Создание тестового файла с содержимым.
@@ -46,7 +46,7 @@ func TestCleanEmptyFolder(t *testing.T) {
 		p     string
 	)
 
-	// Дерево: dir/{empty1, sub/{empty2, full}}, dir/file.txt
+	// Дерево: dir/{empty1, sub/{empty2, full}}, dir/file.txt.
 	dir = t.TempDir()
 	createTestFile(t, filepath.Join(dir, "sub", "full"), "f.txt", testContent)
 	if err = os.MkdirAll(filepath.Join(dir, "empty1"), 0755); err != nil {
@@ -81,6 +81,8 @@ func TestCleanEmptyFolder(t *testing.T) {
 	// Несуществующая директория.
 	if err = New().CleanEmptyFolder(filepath.Join(dir, "absent")); err == nil {
 		t.Error(errAbsentNoError)
+	} else if !Errors().ReadDir.Is(err) {
+		t.Errorf(tplFatalCleanEmpty, err)
 	}
 }
 
@@ -90,6 +92,7 @@ func TestCleanEmptyFolderRemoveError(t *testing.T) {
 		skipNonUnix      = "пропуск: права доступа unix, без пользователя root."
 		tplFatalMkdirAll = "MkdirAll(): неожиданная ошибка: %v."
 		tplFatalChmod    = "Chmod(): неожиданная ошибка: %v."
+		tplUnexpected    = "CleanEmptyFolder(): неожиданная ошибка: %v."
 		errRemoveNoError = "CleanEmptyFolder(): при ошибке удаления ожидалась ошибка."
 	)
 	var (
@@ -115,5 +118,7 @@ func TestCleanEmptyFolderRemoveError(t *testing.T) {
 	defer func() { _ = os.Chmod(locked, 0755) }()
 	if err = New().CleanEmptyFolder(dir); err == nil {
 		t.Error(errRemoveNoError)
+	} else if !Errors().RemoveDir.Is(err) {
+		t.Errorf(tplUnexpected, err)
 	}
 }
