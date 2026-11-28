@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	kitModuleCfgCli "github.com/webnice/kit/v5/module/cfg/cli"
 )
 
 const (
@@ -185,7 +187,7 @@ func (s *scanner) scanKnownType(src string) (ok bool, err error) {
 	}
 	switch ok, svts = true, s.Value.Type().String(); svts {
 	case typeTimeDuration, typeTimeDurationA:
-		if td, err = time.ParseDuration(src); err != nil {
+		if td, err = kitModuleCfgCli.ParseDuration(src); err != nil {
 			err = fmt.Errorf(scannerTplKnownTypeErrTimeDuration, src, err)
 			return
 		}

@@ -323,7 +323,7 @@ func durationDecoder() MapperFunc {
 		var d time.Duration
 		switch v := t.Value.(type) {
 		case string:
-			if d, err = time.ParseDuration(v); err != nil {
+			if d, err = ParseDuration(v); err != nil {
 				err = KongErrors().DecodeDurationValue(v, err)
 				return
 			}
