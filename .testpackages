@@ -25,7 +25,7 @@ github.com/webnice/kit/v5/module/log/level
 github.com/webnice/kit/v5/module/pdw
 github.com/webnice/kit/v5/module/rqvar
 github.com/webnice/kit/v5/module/server
-github.com/webnice/kit/v5/module/tgbot
+github.com/webnice/kit/v5/module/tg_bot
 github.com/webnice/kit/v5/module/trace
 github.com/webnice/kit/v5/module/utility
 github.com/webnice/kit/v5/module/uuid
