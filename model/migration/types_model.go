@@ -10,7 +10,7 @@
 // Package migration
 package migration
 
-import nul "github.com/webnice/nix"
+import nul "github.com/webnice/nix/v2"
 
 // DbVersion Лог миграций
 type DbVersion struct {
