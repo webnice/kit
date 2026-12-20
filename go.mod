@@ -16,7 +16,7 @@ require (
 	github.com/webnice/migrate/v2 v2.0.1
 	github.com/webnice/net v1.4.2
 	github.com/webnice/nix/v2 v2.1.0
-	github.com/webnice/tba/v11 v11.1.1
+	github.com/webnice/tba/v11 v11.1.2
 	github.com/webnice/web/v4 v4.0.2
 	golang.org/x/image v0.49.0
 	golang.org/x/sys v0.51.0
