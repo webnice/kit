@@ -3,14 +3,16 @@ package cfg
 import (
 	"container/list"
 	"reflect"
+	"sync"
 
 	kitTypes "github.com/webnice/kit/v5/types"
 )
 
 // Структура регистра хранения объектов конфигурации.
 type mainConfiguration struct {
-	Items []*configurationItem // Зарегистрированные и разобранные объекты конфигураций.
-	Union any                  // Объединённая структура, содержащая в себе все зарегистрированные структуры.
+	Items         []*configurationItem // Зарегистрированные и разобранные объекты конфигураций.
+	Union         any                  // Объединённая структура, содержащая в себе все зарегистрированные структуры.
+	callbackMutex sync.RWMutex         // Защита списков функций обратного вызова сегментов конфигурации.
 }
 
 // Структура регистра хранения одного объекта одной конфигурации.
@@ -30,7 +32,7 @@ type callbackItem struct {
 
 // IsName Проверка существования поля с указанным именем во всех уже добавленных объектах конфигурации.
 // Вернётся истина, если будет найдено совпадение.
-func (mcn mainConfiguration) IsName(name string) (ret bool) {
+func (mcn *mainConfiguration) IsName(name string) (ret bool) {
 	var n, i int
 
 	for n = range mcn.Items {
@@ -48,7 +50,7 @@ func (mcn mainConfiguration) IsName(name string) (ret bool) {
 // IsTagValue Проверка существования поля с указанным тегом имеющим указанное значение во всех полях всех уже
 // добавленных объектах конфигурации.
 // Вернётся истина, если будет найдено совпадение.
-func (mcn mainConfiguration) IsTagValue(name string, value string) (ret bool) {
+func (mcn *mainConfiguration) IsTagValue(name string, value string) (ret bool) {
 	var (
 		n, i     int
 		ok       bool
@@ -70,7 +72,7 @@ func (mcn mainConfiguration) IsTagValue(name string, value string) (ret bool) {
 }
 
 // StructField Функция собирает и возвращает все поля всех зарегистрированных объектов конфигурации в один срез.
-func (mcn mainConfiguration) StructField() (ret []reflect.StructField) {
+func (mcn *mainConfiguration) StructField() (ret []reflect.StructField) {
 	var n int
 
 	for n = range mcn.Items {

@@ -2,6 +2,7 @@ package cfg
 
 import (
 	"bytes"
+	"os"
 	"time"
 
 	kitModuleCfgCli "github.com/webnice/kit/v5/module/cfg/cli"
@@ -211,6 +212,15 @@ type Essence interface {
 
 	// ConfigurationLoad Загрузка конфигурационного файла.
 	ConfigurationLoad(buf *bytes.Buffer) (err error)
+
+	// ConfigurationReload Перечитывание файла конфигурации приложения с диска.
+	// При успешной загрузке вызывает функции обратного вызова (ConfigurationCallbackSubscribe) только для тех
+	// зарегистрированных сегментов конфигурации, значения которых изменились. При ошибке чтения или разбора YAML
+	// действующая конфигурация сохраняется без изменений.
+	ConfigurationReload() (err error)
+
+	// SignalNotify Асинхронная доставка системного сигнала всем его подписчикам (SignalSubscribe).
+	SignalNotify(sig os.Signal)
 
 	// AbsolutePathAndUpdate Функция преобразует относительный путь в абсолютный путь,
 	// проверяет равно ли новое значение старому, если значение изменилось, тогда обновляет значение в указанной

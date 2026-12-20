@@ -76,6 +76,12 @@ const (
 	eConfigurationCallbackAlreadyRegistered                     // 063
 	eConfigurationCallbackSubscriptionNotFound                  // 064
 	eComponentSortCyclicDependency                              // 065
+	eSignalSubscribeUnsubscribeNilSignal                        // 066
+	eSignalSubscribeUnsubscribeNilFunction                      // 067
+	eSignalAlreadySubscribedFunction                            // 068
+	eSignalSubscriptionNotFound                                 // 069
+	eSignalSubscriptionPanicException                           // 070
+	eConfigurationReloadFileEmpty                               // 071
 )
 
 // Текстовые значения кодов ошибок.
@@ -148,6 +154,12 @@ const (
 	cConfigurationCallbackAlreadyRegistered    = "Подписка функции обратного вызова на изменение конфигурации с типом %q для функции %q уже существует."
 	cConfigurationCallbackSubscriptionNotFound = "Подписка функции обратного вызова на изменение конфигурации с типом %q для функции %q не существует."
 	cComponentSortCyclicDependency             = "Циклическая зависимость в правилах сортировки (before) и (after) для компонент %q и %q."
+	cSignalSubscribeUnsubscribeNilSignal       = "Передан nil сигнал, подписка или отписка на nil сигнал не возможна."
+	cSignalSubscribeUnsubscribeNilFunction     = "Передана nil функция, подписка или отписка на системный сигнал nil функции не возможна."
+	cSignalAlreadySubscribedFunction           = "Функция %q уже подписана на получение системного сигнала %q."
+	cSignalSubscriptionNotFound                = "Не найдена подписка функции %q на получение системного сигнала %q."
+	cSignalSubscriptionPanicException          = "Вызов функции подписчика системного сигнала %q прерван паникой:\n%v\n%s."
+	cConfigurationReloadFileEmpty              = "Файл конфигурации приложения не задан, перечитывание конфигурации невозможно."
 )
 
 var errSingleton = &Error{
@@ -220,6 +232,12 @@ var errSingleton = &Error{
 	ConfigurationCallbackAlreadyRegistered:    dic.NewError(cConfigurationCallbackAlreadyRegistered, "тип", "функция").CodeU8().Set(eConfigurationCallbackAlreadyRegistered),
 	ConfigurationCallbackSubscriptionNotFound: dic.NewError(cConfigurationCallbackSubscriptionNotFound, "тип", "функция").CodeU8().Set(eConfigurationCallbackSubscriptionNotFound),
 	ComponentSortCyclicDependency:             dic.NewError(cComponentSortCyclicDependency, "название компоненты", "название компоненты").CodeU8().Set(eComponentSortCyclicDependency),
+	SignalSubscribeUnsubscribeNilSignal:       dic.NewError(cSignalSubscribeUnsubscribeNilSignal).CodeU8().Set(eSignalSubscribeUnsubscribeNilSignal),
+	SignalSubscribeUnsubscribeNilFunction:     dic.NewError(cSignalSubscribeUnsubscribeNilFunction).CodeU8().Set(eSignalSubscribeUnsubscribeNilFunction),
+	SignalAlreadySubscribedFunction:           dic.NewError(cSignalAlreadySubscribedFunction, "сигнал", "название функции").CodeU8().Set(eSignalAlreadySubscribedFunction),
+	SignalSubscriptionNotFound:                dic.NewError(cSignalSubscriptionNotFound, "сигнал", "название функции").CodeU8().Set(eSignalSubscriptionNotFound),
+	SignalSubscriptionPanicException:          dic.NewError(cSignalSubscriptionPanicException, "сигнал", "паника", "стек вызовов").CodeU8().Set(eSignalSubscriptionPanicException),
+	ConfigurationReloadFileEmpty:              dic.NewError(cConfigurationReloadFileEmpty).CodeU8().Set(eConfigurationReloadFileEmpty),
 }
 
 // Error Структура справочника ошибок.
@@ -361,6 +379,18 @@ type Error struct {
 	ConfigurationCallbackSubscriptionNotFound dic.IError
 	// ComponentSortCyclicDependency Циклическая зависимость в правилах сортировки (before) и (after) для компонент ... и ....
 	ComponentSortCyclicDependency dic.IError
+	// SignalSubscribeUnsubscribeNilSignal Передан nil сигнал, подписка или отписка на nil сигнал не возможна.
+	SignalSubscribeUnsubscribeNilSignal dic.IError
+	// SignalSubscribeUnsubscribeNilFunction Передана nil функция, подписка или отписка на системный сигнал nil функции не возможна.
+	SignalSubscribeUnsubscribeNilFunction dic.IError
+	// SignalAlreadySubscribedFunction Функция ... уже подписана на получение системного сигнала ....
+	SignalAlreadySubscribedFunction dic.IError
+	// SignalSubscriptionNotFound Не найдена подписка функции ... на получение системного сигнала ....
+	SignalSubscriptionNotFound dic.IError
+	// SignalSubscriptionPanicException Вызов функции подписчика системного сигнала ... прерван паникой:\n...\n....
+	SignalSubscriptionPanicException dic.IError
+	// ConfigurationReloadFileEmpty Файл конфигурации приложения не задан, перечитывание конфигурации невозможно.
+	ConfigurationReloadFileEmpty dic.IError
 }
 
 // Errors Справочник ошибок.

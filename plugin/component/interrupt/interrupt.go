@@ -2,6 +2,7 @@ package interrupt
 
 import (
 	"os"
+	"syscall"
 
 	kitModuleCfg "github.com/webnice/kit/v5/module/cfg"
 	kitModuleCfgReg "github.com/webnice/kit/v5/module/cfg/reg"
@@ -12,6 +13,7 @@ import (
 const (
 	newLine              = "\n"
 	tplInterruptNew      = "Получен сигнал прерывания %q."
+	tplSignalToCfg       = "Получен сигнал %q, сигнал передан подписчикам конфигурации."
 	tplInterruptEnabled  = "Включён перехват системных прерываний."
 	tplInterruptDisabled = "Отключён перехват системных прерываний."
 	sigInterrupt         = "interrupt"
@@ -51,12 +53,7 @@ func (ipt *impl) Initiate() (err error) { return }
 // Do Выполнение компонента приложения.
 func (ipt *impl) Do() (levelDone bool, levelExit bool, err error) {
 	ipt.i7t = kitModuleInterrupt.New(func(sig os.Signal) {
-		// Печать новой строки, если был нажат Ctrl-C
-		if sig.String() == sigInterrupt {
-			_, _ = os.Stdout.WriteString(newLine)
-		}
-		ipt.log().Alertf(tplInterruptNew, sig.String())
-		kitModuleCfg.Get().Gist().RunlevelExitAsync()
+		ipt.onSignal(kitModuleCfg.Get(), sig)
 	})
 	if ipt.i7t.Start(); ipt.debug() {
 		ipt.log().Infof(tplInterruptEnabled)
@@ -65,7 +62,7 @@ func (ipt *impl) Do() (levelDone bool, levelExit bool, err error) {
 	return
 }
 
-// Finalize Функция вызывается перед завершением компонента и приложения в целом.
+// Finalize Функция вызывается перед завершением компоненты и приложения в целом.
 func (ipt *impl) Finalize() (err error) {
 	if ipt.i7t == nil {
 		return
@@ -75,4 +72,26 @@ func (ipt *impl) Finalize() (err error) {
 	}
 
 	return
+}
+
+// Обработка перехваченного системного сигнала.
+//
+// По умолчанию любой сигнал приводит к завершению приложения. Если в конфигурации зарегистрирован хотя бы один
+// подписчик сигнала SIGHUP (cfg.SignalSubscribe), сигнал SIGHUP передаётся подписчикам конфигурации без завершения
+// приложения — для перечитывания конфигурации, переоткрытия журналов и иных действий приложения.
+func (ipt *impl) onSignal(cfg kitModuleCfg.Interface, sig os.Signal) {
+	if sig == nil {
+		return
+	}
+	if sig == syscall.SIGHUP && cfg.SignalHasSubscribers(sig) {
+		cfg.Log().Noticef(tplSignalToCfg, sig.String())
+		cfg.Gist().SignalNotify(sig)
+		return
+	}
+	// Печать новой строки, если был нажат Ctrl-C.
+	if sig.String() == sigInterrupt {
+		_, _ = os.Stdout.WriteString(newLine)
+	}
+	cfg.Log().Alertf(tplInterruptNew, sig.String())
+	cfg.Gist().RunlevelExitAsync()
 }

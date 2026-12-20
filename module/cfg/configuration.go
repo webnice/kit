@@ -161,6 +161,8 @@ func (essence *gist) ConfigurationCallbackSubscribe(c any, callback kitTypes.Cal
 		err = essence.parent.Errors().ConfigurationObjectNotFound.Bind(rt.String())
 		return
 	}
+	essence.parent.conf.callbackMutex.Lock()
+	defer essence.parent.conf.callbackMutex.Unlock()
 	// Проверка наличия подписки.
 	funcFullName = getFuncFullName(callback)
 	for elm = cfItem.callback.Front(); elm != nil; elm = elm.Next() {
@@ -219,6 +221,8 @@ func (essence *gist) ConfigurationCallbackUnsubscribe(c any, callback kitTypes.C
 		err = essence.parent.Errors().ConfigurationObjectNotFound.Bind(rt.String())
 		return
 	}
+	essence.parent.conf.callbackMutex.Lock()
+	defer essence.parent.conf.callbackMutex.Unlock()
 	// Поиск подписки.
 	funcFullName = getFuncFullName(callback)
 	for elm = cfItem.callback.Front(); elm != nil; elm = elm.Next() {

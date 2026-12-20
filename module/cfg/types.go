@@ -49,6 +49,9 @@ type impl struct {
 	runLevelSubscribers       *list.List                                 // Список подписчиков на события изменения уровня работы приложения.
 	runLevelSubscribersMutex  sync.RWMutex                               // Защита списка подписчиков на события изменения уровня работы приложения.
 	runLevelStopAutoincrement bool                                       // Остановка автоматического переключения уровня работы приложения.
+	signalSubscribers         map[string]*list.List                      // Подписчики на системные сигналы, ключ — строковое имя сигнала.
+	signalSubscribersMutex    sync.RWMutex                               // Защита подписчиков на системные сигналы.
+	reloadMutex               sync.Mutex                                 // Сериализация перечитывания конфигурации с диска.
 	finalizeWarningTimeout    time.Duration                              // Время отводимое на выполнение функции Finalize() до печали в лог warning сообщения.
 	cacheForkWorker           *kitTypes.BootstrapConfigurationForkWorker // Параметры работы в режиме fork worker - кеш.
 	user                      *user.User                                 // Текущий пользователь операционной системы.
@@ -68,6 +71,9 @@ type impl struct {
 	srv     kitModuleServer.Interface // Объект интерфейса Server.
 	ans     kitModuleAns.Interface    // Объект интерфейса Ans.
 }
+
+// SignalFn Описание функции подписчика на системный сигнал.
+type SignalFn func(sig os.Signal)
 
 // Объект сути сущности, интерфейс Essence.
 type gist struct {

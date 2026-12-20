@@ -2,6 +2,7 @@ package cfg
 
 import (
 	"io"
+	"os"
 	"os/user"
 	"reflect"
 
@@ -85,6 +86,17 @@ type Interface interface {
 
 	// RunlevelAutoincrement Режим работы автоматического увеличения уровня работы приложения.
 	RunlevelAutoincrement() (ret bool)
+
+	// SignalSubscribe Подписка на системный сигнал (например, syscall.SIGHUP).
+	// При наличии подписчиков на SIGHUP компонента interrupt передаёт сигнал в конфигурацию через SignalNotify
+	// вместо завершения приложения.
+	SignalSubscribe(sig os.Signal, fn SignalFn) (err error)
+
+	// SignalUnsubscribe Отписка от системного сигнала.
+	SignalUnsubscribe(sig os.Signal, fn SignalFn) (err error)
+
+	// SignalHasSubscribers Возвращает истину, если на указанный системный сигнал есть подписчики.
+	SignalHasSubscribers(sig os.Signal) (ret bool)
 
 	// Targetlevel Возвращает текущее значение целевого уровня работы приложения.
 	Targetlevel() uint16
