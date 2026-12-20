@@ -30,3 +30,4 @@ github.com/webnice/kit/v5/module/trace
 github.com/webnice/kit/v5/module/utility
 github.com/webnice/kit/v5/module/uuid
 github.com/webnice/kit/v5/module/wrwrap
+github.com/webnice/kit/v5/plugin/component/interrupt
